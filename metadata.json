@@ -1,0 +1,6 @@
+{
+  "name": "SMART SCHOOL TIMETABLE",
+  "description": "O‘zbekiston umumta’lim va ixtisoslashtirilgan maktablari uchun avtomatik dars jadvali yaratish platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
