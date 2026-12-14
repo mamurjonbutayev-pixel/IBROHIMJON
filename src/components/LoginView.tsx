@@ -83,71 +83,84 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
-      {/* Left Brand Panel */}
-      <div className="lg:w-5/12 bg-blue-900 text-white p-8 lg:p-14 flex flex-col justify-between">
-        <div>
+    <div className="min-h-screen bg-[#f4f7fb] flex flex-col lg:flex-row">
+      {/* Left Architectural Brand Panel */}
+      <div className="lg:w-[46%] relative overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-blue-800 text-white p-8 lg:p-14 flex flex-col justify-between">
+        <div className="absolute inset-0 bg-grid-pattern pointer-events-none" />
+        <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-blue-700 border border-blue-500/40 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-blue-600/90 border border-blue-400/30 flex items-center justify-center shadow-sm">
               <CalendarDays className="w-5 h-5 text-white" />
             </div>
-            <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
+            <span className="font-display text-base font-bold tracking-tight whitespace-nowrap">
               SMART SCHOOL TIMETABLE
             </span>
           </div>
 
           <div className="mt-12 lg:mt-20 max-w-md">
+            <p className="text-xs font-medium text-blue-300 tracking-wide mb-3">
+              O‘zbekiston maktablari uchun ta’lim rejalashtirish tizimi
+            </p>
             <h1 className="font-display text-3xl lg:text-4xl font-bold leading-tight text-balance">
-              Maktablar uchun avtomatik dars jadvali platformasi
+              Avtomatik va ziddiyatsiz maktab dars jadvali
             </h1>
-            <p className="mt-4 text-blue-100 text-base leading-relaxed">
-              O‘zbekiston umumta’lim va ixtisoslashtirilgan maktablari uchun sinflar,
-              o‘qituvchilar va xonalar cheklovlarini inobatga oluvchi ziddiyatsiz jadval tizimi.
+            <p className="mt-4 text-blue-100/90 text-sm sm:text-base leading-relaxed">
+              Sinflar, fan o‘qituvchilari va o‘quv xonalari cheklovlarini bir vaqtda hisobga
+              oluvchi zamonaviy boshqaruv platformasi.
             </p>
           </div>
         </div>
 
-        <div className="mt-10 pt-8 border-t border-blue-800 grid grid-cols-2 gap-6 text-sm">
+        <div className="relative z-10 mt-10 pt-8 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-5 text-sm">
           <div>
-            <p className="font-semibold text-white">Avtomatik algoritm</p>
-            <p className="mt-1 text-blue-200 text-xs leading-relaxed">
-              O‘qituvchi, sinf va xona bandligini bir vaqtda nazorat qiladi.
+            <p className="font-mono text-xs text-blue-300">01.</p>
+            <p className="font-semibold text-white mt-1">Aqlli taqsimot</p>
+            <p className="mt-1 text-blue-200/80 text-xs leading-relaxed">
+              Murakkab fanlar kunning birinchi yarmiga joylashtiriladi.
             </p>
           </div>
           <div>
-            <p className="font-semibold text-white">Tezkor eksport</p>
-            <p className="mt-1 text-blue-200 text-xs leading-relaxed">
-              Excel, PDF, Word va A4 chop etish formatlarida bir zumda yuklab oling.
+            <p className="font-mono text-xs text-blue-300">02.</p>
+            <p className="font-semibold text-white mt-1">Jonli tahrirlash</p>
+            <p className="mt-1 text-blue-200/80 text-xs leading-relaxed">
+              Kataklarni sichqoncha bilan ko‘chiring va ziddiyatlarni tekshiring.
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-xs text-blue-300">03.</p>
+            <p className="font-semibold text-white mt-1">Tayyor eksport</p>
+            <p className="mt-1 text-blue-200/80 text-xs leading-relaxed">
+              Excel, PDF, Word va A4 chop etish bir bosishda tayyor.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Right Auth Form */}
+      {/* Right Auth Card */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+        <div className="w-full max-w-md bg-white border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-[0_14px_40px_-14px_rgba(15,23,42,0.12)]">
           <div className="mb-6">
             <h2 className="font-display text-2xl font-bold text-slate-900">
               {mode === 'setup' ? 'Administrator hisobini yaratish' : 'Tizimga kirish'}
             </h2>
             <p className="mt-1.5 text-sm text-slate-600">
               {mode === 'setup'
-                ? 'Birinchi marta kirishda maktab administratori uchun login va parol belgilang.'
-                : 'Administrator yoki metodist sifatida davom eting.'}
+                ? 'Birinchi kirishda maktab administratori uchun login va parol belgilang.'
+                : 'Administrator yoki metodist sifatida ishni davom ettiring.'}
             </p>
           </div>
 
           {needsAdminSetup && (
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg mb-6">
+            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl mb-6">
               <button
                 type="button"
                 onClick={() => {
                   setMode('setup');
                   setError(null);
                 }}
-                className={`flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`flex-1 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                   mode === 'setup'
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -159,9 +172,9 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                   setMode('login');
                   setError(null);
                 }}
-                className={`flex-1 px-3 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                className={`flex-1 px-3 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                   mode === 'login'
-                    ? 'bg-white text-slate-900 shadow-sm'
+                    ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -171,7 +184,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
           )}
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800">
+            <div className="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
               {error}
             </div>
           )}
@@ -179,7 +192,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
           {mode === 'setup' ? (
             <form onSubmit={handleSetupAdmin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   To‘liq ism (F.I.Sh.)
                 </label>
                 <input
@@ -188,11 +201,11 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                   value={setupFullName}
                   onChange={(e) => setSetupFullName(e.target.value)}
                   placeholder="Masalan: Karimov Alisher"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Login (foydalanuvchi nomi)
                 </label>
                 <div className="relative">
@@ -204,12 +217,12 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                     value={setupUsername}
                     onChange={(e) => setSetupUsername(e.target.value)}
                     placeholder="admin"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Elektron pochta (ixtiyoriy)
                 </label>
                 <input
@@ -217,11 +230,11 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                   value={setupEmail}
                   onChange={(e) => setSetupEmail(e.target.value)}
                   placeholder="director@maktab.uz"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Parol (kamida 6 ta belgi)
                 </label>
                 <div className="relative">
@@ -233,7 +246,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                     value={setupPassword}
                     onChange={(e) => setSetupPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -241,7 +254,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors disabled:opacity-50 shadow-xs"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>{loading ? 'Yaratilmoqda...' : 'Administratorni saqlash va kirish'}</span>
@@ -250,7 +263,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
           ) : (
             <form onSubmit={handlePasswordLogin} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Login yoki elektron pochta
                 </label>
                 <div className="relative">
@@ -261,12 +274,12 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     placeholder="login yoki email"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Parol</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Parol</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
@@ -275,7 +288,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -283,7 +296,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors disabled:opacity-50 shadow-xs"
               >
                 <LogIn className="w-4 h-4" />
                 <span>{loading ? 'Tekshirilmoqda...' : 'Kirish'}</span>
@@ -304,7 +317,7 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg transition-colors disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-colors disabled:opacity-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
               <path

@@ -9,7 +9,7 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
+    background-color: #f4f7fb;
     color: #0f172a;
   }
 
@@ -20,6 +20,13 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .print-only {

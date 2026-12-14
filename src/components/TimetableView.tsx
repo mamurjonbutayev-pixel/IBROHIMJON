@@ -457,14 +457,14 @@ export default function TimetableView({
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse min-w-[760px]">
                   <thead>
-                    <tr className="bg-blue-900 text-white text-xs">
-                      <th className="w-24 px-3 py-3 text-center font-semibold border-r border-blue-800">
+                    <tr className="bg-gradient-to-r from-slate-900 via-blue-950 to-blue-900 text-white text-xs">
+                      <th className="w-24 px-3 py-3.5 text-center font-semibold border-r border-white/10">
                         Dars
                       </th>
                       {days.map((dayName) => (
                         <th
                           key={dayName}
-                          className="px-3 py-3 text-center font-semibold border-r border-blue-800 last:border-r-0"
+                          className="px-3 py-3.5 text-center font-semibold border-r border-white/10 last:border-r-0"
                         >
                           {dayName}
                         </th>
@@ -475,7 +475,7 @@ export default function TimetableView({
                     {Array.from({ length: school.maxLessonsPerDay }, (_, i) => i + 1).map(
                       (lesson) => (
                         <tr key={lesson}>
-                          <td className="px-3 py-3 text-center font-mono tabular-nums text-xs font-semibold text-slate-700 bg-slate-50 border-r border-slate-200">
+                          <td className="px-3 py-3 text-center font-mono tabular-nums text-xs font-semibold text-slate-700 bg-slate-50/90 border-r border-slate-200">
                             {lesson}-dars
                           </td>
                           {days.map((_, dayIdx) => {
@@ -529,8 +529,8 @@ export default function TimetableView({
                                     handleDropOnCell(e, day, lesson, primaryEntry);
                                   }
                                 }}
-                                className={`p-1.5 border-r border-slate-200 last:border-r-0 align-top h-24 w-40 transition-colors ${
-                                  isDragTarget ? 'bg-blue-100/70' : 'bg-white'
+                                className={`p-1.5 border-r border-slate-200/80 last:border-r-0 align-top h-26 w-40 transition-colors ${
+                                  isDragTarget ? 'bg-blue-100/70 ring-2 ring-inset ring-blue-500' : 'bg-white'
                                 }`}
                               >
                                 {primaryEntry ? (
@@ -538,7 +538,7 @@ export default function TimetableView({
                                     draggable={viewMode === 'class'}
                                     onDragStart={(e) => handleDragStart(e, primaryEntry.id)}
                                     onClick={() => openCellEditor(day, lesson, shiftNum, primaryEntry)}
-                                    className={`h-full p-2.5 rounded-lg border cursor-pointer transition-colors flex flex-col justify-between ${
+                                    className={`h-full rounded-xl border overflow-hidden cursor-pointer transition-all flex flex-col justify-between shadow-[0_1px_2px_rgba(15,23,42,0.03)] ${
                                       hasError
                                         ? 'bg-red-50 border-red-400'
                                         : hasWarning
@@ -546,48 +546,59 @@ export default function TimetableView({
                                         : `${color.cellBg} ${color.cellBorder}`
                                     }`}
                                   >
-                                    <div className="flex items-start justify-between gap-1">
-                                      <span
-                                        className={`text-xs font-bold leading-snug line-clamp-2 ${
-                                          hasError ? 'text-red-950' : color.titleText
-                                        }`}
-                                      >
-                                        {viewMode === 'teacher' && cls
-                                          ? `${cls.name} · ${subj?.name ?? ''}`
-                                          : subj?.name ?? 'Fan'}
-                                      </span>
-                                      <div className="flex items-center gap-1 shrink-0">
-                                        {primaryEntry.isLocked && (
-                                          <Lock className="w-3 h-3 text-slate-600" />
+                                    <div
+                                      className={`h-1 w-full shrink-0 ${
+                                        hasError
+                                          ? 'bg-red-600'
+                                          : hasWarning
+                                          ? 'bg-amber-500'
+                                          : color.topBarBg
+                                      }`}
+                                    />
+                                    <div className="p-2.5 flex-1 flex flex-col justify-between">
+                                      <div className="flex items-start justify-between gap-1.5">
+                                        <span
+                                          className={`text-xs font-bold leading-snug line-clamp-2 ${
+                                            hasError ? 'text-red-950' : color.titleText
+                                          }`}
+                                        >
+                                          {viewMode === 'teacher' && cls
+                                            ? `${cls.name} · ${subj?.name ?? ''}`
+                                            : subj?.name ?? 'Fan'}
+                                        </span>
+                                        <div className="flex items-center gap-1 shrink-0">
+                                          {primaryEntry.isLocked && (
+                                            <Lock className="w-3 h-3 text-slate-600" />
+                                          )}
+                                          {(hasError || hasWarning) && (
+                                            <AlertTriangle
+                                              className={`w-3.5 h-3.5 ${
+                                                hasError ? 'text-red-600' : 'text-amber-600'
+                                              }`}
+                                            />
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      <div className="mt-2 pt-1.5 border-t border-slate-900/5 space-y-0.5">
+                                        {viewMode === 'class' && teacher && (
+                                          <p className={`text-[11px] font-medium truncate ${color.subText}`}>
+                                            {teacher.fullName.split(' ').slice(0, 2).join(' ')}
+                                          </p>
                                         )}
-                                        {(hasError || hasWarning) && (
-                                          <AlertTriangle
-                                            className={`w-3.5 h-3.5 ${
-                                              hasError ? 'text-red-600' : 'text-amber-600'
-                                            }`}
-                                          />
+                                        {room && (
+                                          <p className="text-[11px] font-mono text-slate-500 truncate">
+                                            {room.name}
+                                          </p>
                                         )}
                                       </div>
-                                    </div>
-
-                                    <div className="mt-1.5 space-y-0.5">
-                                      {viewMode === 'class' && teacher && (
-                                        <p className={`text-[11px] truncate ${color.subText}`}>
-                                          {teacher.fullName.split(' ').slice(0, 2).join(' ')}
-                                        </p>
-                                      )}
-                                      {room && (
-                                        <p className="text-[11px] text-slate-500 truncate">
-                                          {room.name}
-                                        </p>
-                                      )}
                                     </div>
                                   </div>
                                 ) : (
                                   <button
                                     type="button"
                                     onClick={() => openCellEditor(day, lesson, shiftNum, null)}
-                                    className="w-full h-full rounded-lg border border-dashed border-transparent hover:border-slate-300 hover:bg-slate-50 flex items-center justify-center text-slate-300 hover:text-slate-500 transition-colors no-print"
+                                    className="w-full h-full rounded-xl border border-dashed border-transparent hover:border-slate-300 hover:bg-slate-50 flex items-center justify-center text-slate-300 hover:text-slate-500 transition-colors no-print"
                                     title="Dars qo‘shish"
                                   >
                                     <Plus className="w-4 h-4" />

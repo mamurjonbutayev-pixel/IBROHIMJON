@@ -375,33 +375,43 @@ export default function ReportsAndExportView({ workspace }: ReportsAndExportView
 
       {/* Report 4: Rooms Occupancy */}
       {activeReport === 'rooms' && (
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden no-print">
+        <div className="bg-white border border-slate-200/90 rounded-2xl overflow-hidden no-print">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
                 <tr>
-                  <th className="text-left font-medium px-5 py-3">Xona nomi</th>
-                  <th className="text-right font-medium px-4 py-3">Sig‘im</th>
-                  <th className="text-right font-medium px-4 py-3">Band soatlar</th>
-                  <th className="text-right font-medium px-4 py-3">Bo‘sh soatlar</th>
-                  <th className="text-right font-medium px-5 py-3">Bandlik darajasi</th>
+                  <th className="text-left font-medium px-5 py-3.5">Xona nomi</th>
+                  <th className="text-right font-medium px-4 py-3.5">Sig‘im</th>
+                  <th className="text-right font-medium px-4 py-3.5">Band soatlar</th>
+                  <th className="text-right font-medium px-4 py-3.5">Bo‘sh soatlar</th>
+                  <th className="text-right font-medium px-5 py-3.5 w-52">Bandlik darajasi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {roomStats.map(({ room, occupied, free, totalWeeklySlots, rate }) => (
                   <tr key={room.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3 font-semibold text-slate-900">{room.name}</td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="px-5 py-3.5 font-semibold text-slate-900">{room.name}</td>
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums text-slate-600">
                       {room.capacity} o‘rin
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-blue-700 font-semibold">
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums text-blue-700 font-semibold">
                       {occupied}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-slate-600">
+                    <td className="px-4 py-3.5 text-right font-mono tabular-nums text-slate-600">
                       {free} / {totalWeeklySlots}
                     </td>
-                    <td className="px-5 py-3 text-right font-mono tabular-nums font-medium text-slate-900">
-                      {rate}%
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-3">
+                        <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-blue-600 rounded-full"
+                            style={{ width: `${rate}%` }}
+                          />
+                        </div>
+                        <span className="font-mono tabular-nums font-semibold text-slate-900 w-10 text-right">
+                          {rate}%
+                        </span>
+                      </div>
                     </td>
                   </tr>
                 ))}

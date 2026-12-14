@@ -3,6 +3,7 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
+  ChevronRight,
   LayoutDashboard,
   LogOut,
   Shield,
@@ -43,44 +44,61 @@ export default function Sidebar({
     { id: 'school', label: 'Maktab va sinflar', icon: Building2 },
     { id: 'teachers', label: 'O‘qituvchilar', icon: Users },
     { id: 'subjects', label: 'Fanlar va yuklama', icon: BookOpen },
-    { id: 'timetable', label: 'Dars jadvali', icon: CalendarDays, badge: conflictCount > 0 ? conflictCount : undefined },
+    {
+      id: 'timetable',
+      label: 'Dars jadvali',
+      icon: CalendarDays,
+      badge: conflictCount > 0 ? conflictCount : undefined,
+    },
     { id: 'reports', label: 'Hisobotlar va eksport', icon: BarChart3 },
     { id: 'users', label: 'Foydalanuvchilar', icon: Shield, adminOnly: true },
   ];
 
   const visibleItems = navItems.filter((item) => !item.adminOnly || user.role === 'admin');
+  const initials = (user.fullName || user.email || 'U')
+    .split(' ')
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? '')
+    .join('');
 
   const content = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200 w-64 shrink-0">
-      <div className="px-5 py-5 border-b border-slate-200 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center shrink-0">
+    <div className="relative flex flex-col h-full bg-gradient-to-b from-slate-950 via-blue-950 to-blue-900 text-white w-[268px] shrink-0 border-r border-blue-900/60 overflow-hidden">
+      <div className="absolute inset-0 bg-grid-pattern opacity-70 pointer-events-none" />
+
+      {/* Brand Header */}
+      <div className="relative z-10 px-5 h-16 border-b border-white/10 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shrink-0 shadow-sm border border-white/20">
             <CalendarDays className="w-4 h-4 text-white" />
           </div>
-          <span className="font-display text-sm font-bold text-slate-900 tracking-tight truncate">
+          <span className="font-display text-sm font-bold text-white tracking-tight truncate">
             SMART TIMETABLE
           </span>
         </div>
         <button
           type="button"
           onClick={onCloseMobile}
-          className="lg:hidden p-1.5 rounded-md text-slate-500 hover:bg-slate-100"
+          className="lg:hidden p-1.5 rounded-lg text-blue-200 hover:bg-white/10"
           aria-label="Menyuni yopish"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70">
-        <p className="text-xs font-medium text-slate-900 truncate" title={school.name}>
-          {school.name}
-        </p>
-        <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
-          {school.academicYear} · {school.quarter}
-        </p>
+      {/* School Info Box */}
+      <div className="relative z-10 px-4 pt-4 pb-2">
+        <div className="p-3.5 rounded-xl bg-white/8 border border-white/12">
+          <p className="text-xs font-semibold text-white truncate" title={school.name}>
+            {school.name}
+          </p>
+          <p className="mt-1 text-[11px] text-sky-200/90 tabular-nums">
+            {school.academicYear} · {school.quarter} · {school.shifts}-smena
+          </p>
+        </div>
       </div>
 
-      <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+      {/* Navigation Links */}
+      <nav className="relative z-10 flex-1 px-3 py-3 space-y-1 overflow-y-auto">
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -92,41 +110,63 @@ export default function Sidebar({
                 onSelectTab(item.id);
                 onCloseMobile();
               }}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+              className={`group w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
                 active
-                  ? 'bg-blue-50 text-blue-800'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm'
+                  : 'text-blue-100/80 hover:bg-white/10 hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-2.5 min-w-0">
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-blue-700' : 'text-slate-400'}`} />
+              <span className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                    active
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white/5 text-sky-300 group-hover:bg-white/10 group-hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
                 <span className="truncate whitespace-nowrap">{item.label}</span>
               </span>
-              {item.badge !== undefined && (
-                <span className="text-xs font-mono tabular-nums font-semibold text-red-700">
-                  {item.badge}
-                </span>
-              )}
+
+              <span className="flex items-center gap-1.5 shrink-0">
+                {item.badge !== undefined && (
+                  <span
+                    className={`text-xs font-mono tabular-nums font-bold ${
+                      active ? 'text-white' : 'text-rose-300'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+                {active && <ChevronRight className="w-3.5 h-3.5 text-white/80" />}
+              </span>
             </button>
           );
         })}
       </nav>
 
-      <div className="p-4 border-t border-slate-200 bg-slate-50/50">
-        <div className="mb-3">
-          <p className="text-sm font-semibold text-slate-900 truncate">
-            {user.fullName || user.email}
-          </p>
-          <p className="text-xs text-slate-500 truncate">
-            {user.role === 'admin' ? 'Administrator' : 'Metodist'} · {user.username || user.email}
-          </p>
+      {/* Bottom User Panel */}
+      <div className="relative z-10 p-4 border-t border-white/10 bg-slate-950/45">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 text-white font-display text-xs font-bold flex items-center justify-center shrink-0 border border-white/20">
+            {initials}
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-white truncate">
+              {user.fullName || user.email}
+            </p>
+            <p className="text-xs text-sky-200/80 truncate">
+              {user.role === 'admin' ? 'Administrator' : 'Metodist'}
+            </p>
+          </div>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg transition-colors whitespace-nowrap"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-blue-50 bg-white/10 border border-white/15 hover:bg-white/18 rounded-xl transition-colors whitespace-nowrap"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-3.5 h-3.5 text-sky-200" />
           <span>Tizimdan chiqish</span>
         </button>
       </div>
@@ -135,11 +175,11 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="hidden lg:block no-print">{content}</aside>
+      <aside className="hidden lg:block sticky top-0 h-screen no-print">{content}</aside>
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

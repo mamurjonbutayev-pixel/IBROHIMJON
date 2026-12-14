@@ -267,7 +267,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#f4f7fb] flex">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -281,7 +281,7 @@ export default function App() {
 
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="bg-white border-b border-slate-200 px-4 sm:px-8 h-14 flex items-center justify-between gap-4 no-print sticky top-0 z-30">
+        <header className="bg-white/95 backdrop-blur-xs border-b border-slate-200/90 px-4 sm:px-8 h-16 flex items-center justify-between gap-4 no-print sticky top-0 z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -291,9 +291,15 @@ export default function App() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="text-sm font-semibold text-slate-800 truncate">
-              {tabTitles[activeTab]}
-            </span>
+            <div className="flex items-center gap-2 text-sm min-w-0">
+              <span className="hidden sm:inline text-slate-400 truncate">
+                {workspace.school.name}
+              </span>
+              <span className="hidden sm:inline text-slate-300">/</span>
+              <span className="font-display font-bold text-slate-900 truncate">
+                {tabTitles[activeTab]}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
@@ -301,7 +307,7 @@ export default function App() {
               type="button"
               onClick={() => handleGenerateTimetable(true)}
               disabled={generating || workspace.classes.length === 0 || workspace.teachers.length === 0}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors whitespace-nowrap disabled:opacity-50 shadow-xs"
             >
               <Play className="w-3.5 h-3.5" />
               <span>{generating ? 'Tuzilmoqda...' : 'Jadval tuzish'}</span>
