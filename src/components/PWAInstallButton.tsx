@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Download, Share, X } from 'lucide-react';
+import { Download, ExternalLink, Share, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall.ts';
 
 interface PWAInstallButtonProps {
@@ -7,7 +7,8 @@ interface PWAInstallButtonProps {
 }
 
 export default function PWAInstallButton({ variant = 'header' }: PWAInstallButtonProps) {
-  const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
+  const { isInstalled, isIOS, isInIframe, install } = usePWAInstall();
+  const [installing, setInstalling] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
 
   if (isInstalled) {
@@ -15,23 +16,27 @@ export default function PWAInstallButton({ variant = 'header' }: PWAInstallButto
   }
 
   const handleClick = async () => {
-    if (isInstallable) {
-      await install();
-      return;
+    setInstalling(true);
+    try {
+      const outcome = await install();
+      if (outcome === 'unavailable') {
+        setShowGuide(true);
+      }
+    } finally {
+      setInstalling(false);
     }
-    setShowGuide(true);
   };
 
   const buttonClasses =
     variant === 'dark'
-      ? 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-xl transition-colors whitespace-nowrap'
-      : 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors whitespace-nowrap';
+      ? 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/12 hover:bg-white/20 border border-white/20 rounded-xl transition-colors whitespace-nowrap disabled:opacity-60'
+      : 'inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors whitespace-nowrap disabled:opacity-60';
 
   return (
     <>
-      <button type="button" onClick={handleClick} className={buttonClasses}>
+      <button type="button" onClick={handleClick} disabled={installing} className={buttonClasses}>
         <Download className="w-3.5 h-3.5" />
-        <span>Ilovani o‘rnatish</span>
+        <span>{installing ? 'O‘rnatilmoqda...' : 'Ilovani o‘rnatish'}</span>
       </button>
 
       {showGuide && (
@@ -73,13 +78,26 @@ export default function PWAInstallButton({ variant = 'header' }: PWAInstallButto
                   2. Ro‘yxatdan <strong>Bosh ekranga qo‘shish (Add to Home Screen)</strong> bandini tanlang.
                 </p>
               </div>
+            ) : isInIframe ? (
+              <div className="text-sm text-slate-700 space-y-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                <p className="text-xs leading-relaxed text-slate-600">
+                  Brauzer xavfsizligi sababli ichki oynada avtomatik o‘rnatish bloklanadi. Ilovani alohida oynada ochib tugmani bossangiz, darhol o‘rnatiladi.
+                </p>
+                <a
+                  href={typeof window !== 'undefined' ? window.location.href : '/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>Alohida oynada ochish</span>
+                </a>
+              </div>
             ) : (
               <div className="text-sm text-slate-700 space-y-2 bg-slate-50 border border-slate-200 rounded-xl p-4">
                 <p className="text-xs leading-relaxed text-slate-600">
-                  1. Ilovani brauzerda alohida oynada oching (agar ichki ko‘rish oynasida bo‘lsangiz).
-                  <br />
-                  2. Brauzer manzil satridagi <strong>O‘rnatish</strong> belgisini yoki menyudagi{' '}
-                  <strong>Ilovani o‘rnatish</strong> bandini bosing.
+                  Brauzer manzil satridagi <strong>O‘rnatish</strong> belgisini yoki menyudan{' '}
+                  <strong>Ilovani o‘rnatish</strong> bandini tanlang (agar ilova allaqachon o‘rnatilgan bo‘lsa, uni ilovalar ro‘yxatidan ochishingiz mumkin).
                 </p>
               </div>
             )}
@@ -87,9 +105,9 @@ export default function PWAInstallButton({ variant = 'header' }: PWAInstallButto
             <button
               type="button"
               onClick={() => setShowGuide(false)}
-              className="w-full py-2.5 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-xl transition-colors"
+              className="w-full py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
             >
-              Tushunarli
+              Yopish
             </button>
           </div>
         </div>
