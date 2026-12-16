@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Mail, Plus, Shield, Trash2 } from 'lucide-react';
+import {
+  deleteUserOrInviteInFirestore,
+  formatClientError,
+  inviteUserInFirestore,
+  listUsersAndInvites,
+  updateUserRoleInFirestore,
+} from '../lib/firestore-client.ts';
 import type { UserProfile, UserRole } from '../types.ts';
 
 interface UsersViewProps {
   currentUser: UserProfile;
-  authFetch: (input: string, init?: RequestInit) => Promise<Response>;
 }
 
-export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
+export default function UsersView({ currentUser }: UsersViewProps) {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,19 +27,17 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await authFetch('/api/users');
-      const data = (await res.json()) as { users?: UserProfile[]; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Yuklab bo‘lmadi');
-      setUsers(data.users ?? []);
+      const list = await listUsersAndInvites(currentUser);
+      setUsers(list);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xatolik');
+      setError(formatClientError(err, 'Foydalanuvchilar ro‘yxatini yuklab bo‘lmadi.'));
     } finally {
       setLoading(false);
     }
-  }, [authFetch]);
+  }, [currentUser]);
 
   useEffect(() => {
-    loadUsers();
+    void loadUsers();
   }, [loadUsers]);
 
   const handleCreate = async (e: FormEvent) => {
@@ -41,18 +45,13 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
     setCreating(true);
     setError(null);
     try {
-      const res = await authFetch('/api/users', {
-        method: 'POST',
-        body: JSON.stringify({ fullName, email, role }),
-      });
-      const data = (await res.json()) as { user?: UserProfile; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Taklifnoma yaratib bo‘lmadi');
+      await inviteUserInFirestore(currentUser, { fullName, email, role });
       setFullName('');
       setEmail('');
       setRole('metodist');
       await loadUsers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xatolik');
+      setError(formatClientError(err, 'Taklifnoma yaratib bo‘lmadi.'));
     } finally {
       setCreating(false);
     }
@@ -61,27 +60,20 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
   const handleRoleChange = async (uid: string, nextRole: UserRole) => {
     setError(null);
     try {
-      const res = await authFetch(`/api/users/${encodeURIComponent(uid)}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ role: nextRole }),
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Yangilab bo‘lmadi');
+      await updateUserRoleInFirestore(currentUser, uid, nextRole);
       await loadUsers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xatolik');
+      setError(formatClientError(err, 'Foydalanuvchi rolini yangilab bo‘lmadi.'));
     }
   };
 
   const handleDelete = async (uid: string) => {
     setError(null);
     try {
-      const res = await authFetch(`/api/users/${encodeURIComponent(uid)}`, { method: 'DELETE' });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'O‘chirib bo‘lmadi');
+      await deleteUserOrInviteInFirestore(currentUser, uid);
       await loadUsers();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Xatolik');
+      setError(formatClientError(err, 'O‘chirib bo‘lmadi.'));
     }
   };
 

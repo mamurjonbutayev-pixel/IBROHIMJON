@@ -12,6 +12,32 @@ import TeachersView from './components/TeachersView.tsx';
 import TimetableView from './components/TimetableView.tsx';
 import UsersView from './components/UsersView.tsx';
 import { auth, logOut } from './lib/firebase.ts';
+import {
+  createClassInFirestore,
+  createLoadInFirestore,
+  createRoomInFirestore,
+  createSubjectInFirestore,
+  createTeacherInFirestore,
+  createTimetableEntryInFirestore,
+  deleteClassInFirestore,
+  deleteLoadInFirestore,
+  deleteRoomInFirestore,
+  deleteSubjectInFirestore,
+  deleteTeacherInFirestore,
+  deleteTimetableEntryInFirestore,
+  formatClientError,
+  generateTimetableInFirestore,
+  loadWorkspaceFromFirestore,
+  moveTimetableEntryInFirestore,
+  saveSchoolInFirestore,
+  seedDemoSchoolInFirestore,
+  updateClassInFirestore,
+  updateLoadInFirestore,
+  updateRoomInFirestore,
+  updateSubjectInFirestore,
+  updateTeacherInFirestore,
+  updateTimetableEntryInFirestore,
+} from './lib/firestore-client.ts';
 import type { NavTab, SchoolInfo, WorkspaceData } from './types.ts';
 
 export default function App() {
@@ -34,25 +60,6 @@ export default function App() {
     }, 3500);
   }, []);
 
-  const authFetch = useCallback(
-    async (input: string, init: RequestInit = {}): Promise<Response> => {
-      const headers = new Headers(init.headers);
-      if (typeof init.body === 'string' && !headers.has('Content-Type')) {
-        headers.set('Content-Type', 'application/json');
-      }
-
-      await auth.authStateReady();
-      const user = auth.currentUser;
-      if (!user) {
-        throw new Error('Foydalanuvchi tizimga kirmagan.');
-      }
-      const token = await user.getIdToken();
-      headers.set('Authorization', `Bearer ${token}`);
-      return fetch(input, { ...init, headers });
-    },
-    [],
-  );
-
   useEffect(() => {
     let active = true;
     const unsub = onAuthStateChanged(auth, (fbUser) => {
@@ -68,26 +75,23 @@ export default function App() {
   }, []);
 
   const loadWorkspace = useCallback(async () => {
+    if (!firebaseUser) return;
     setLoadingWorkspace(true);
     setBannerError(null);
     try {
-      const res = await authFetch('/api/workspace');
-      const data = (await res.json()) as WorkspaceData & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error ?? 'Maktab ma’lumotlarini yuklab bo‘lmadi.');
-      }
+      const data = await loadWorkspaceFromFirestore(firebaseUser);
       setWorkspace(data);
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Server xatoligi.');
+      setBannerError(formatClientError(err, 'Maktab ma’lumotlarini yuklab bo‘lmadi.'));
     } finally {
       setLoadingWorkspace(false);
     }
-  }, [authFetch]);
+  }, [firebaseUser]);
 
   useEffect(() => {
     if (!authReady) return;
     if (firebaseUser) {
-      loadWorkspace();
+      void loadWorkspace();
     } else {
       setWorkspace(null);
     }
@@ -100,79 +104,53 @@ export default function App() {
     }
   };
 
-  const apiMutate = async (
-    url: string,
-    method: 'POST' | 'PUT' | 'PATCH' | 'DELETE',
-    body?: unknown,
-    successMessage?: string,
-  ) => {
+  const runMutation = async (action: () => Promise<void>, successMessage?: string) => {
     setBannerError(null);
     try {
-      const res = await authFetch(url, {
-        method,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
-      });
-      const data = (await res.json()) as { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error ?? 'Amalni bajarib bo‘lmadi.');
-      }
+      await action();
       await loadWorkspace();
       if (successMessage) showToast(successMessage);
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Xatolik yuz berdi.');
+      setBannerError(formatClientError(err, 'Amalni bajarib bo‘lmadi.'));
       throw err;
     }
   };
 
   const handleGenerateTimetable = async (preserveLocked = true) => {
+    if (!workspace) return;
     setGenerating(true);
     setBannerError(null);
     try {
-      const res = await authFetch('/api/timetable/generate', {
-        method: 'POST',
-        body: JSON.stringify({ preserveLocked }),
-      });
-      const data = (await res.json()) as {
-        entries?: WorkspaceData['entries'];
-        meta?: WorkspaceData['meta'];
-        conflicts?: WorkspaceData['conflicts'];
-        error?: string;
-      };
-      if (!res.ok) {
-        throw new Error(data.error ?? 'Jadval tuzishda xatolik.');
-      }
+      const data = await generateTimetableInFirestore(workspace.user, preserveLocked);
       setWorkspace((prev) =>
         prev
           ? {
               ...prev,
-              entries: data.entries ?? prev.entries,
-              meta: data.meta ?? prev.meta,
-              conflicts: data.conflicts ?? prev.conflicts,
+              entries: data.entries,
+              meta: data.meta,
+              conflicts: data.conflicts,
             }
           : prev,
       );
       showToast('Avtomatik dars jadvali muvaffaqiyatli yaratildi.');
       setActiveTab('timetable');
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Jadval tuzishda xatolik.');
+      setBannerError(formatClientError(err, 'Jadval tuzishda xatolik.'));
     } finally {
       setGenerating(false);
     }
   };
 
   const handleSeedDemo = async () => {
+    if (!workspace) return;
     setSeeding(true);
     setBannerError(null);
     try {
-      const res = await authFetch('/api/school/seed-demo', { method: 'POST' });
-      const data = (await res.json()) as Partial<WorkspaceData> & { error?: string };
-      if (!res.ok) {
-        throw new Error(data.error ?? 'Namuna ma’lumotlarni yuklab bo‘lmadi.');
-      }
+      await seedDemoSchoolInFirestore(workspace.user);
       await loadWorkspace();
       showToast('Namuna maktab ma’lumotlari va dars jadvali yuklandi.');
     } catch (err) {
-      setBannerError(err instanceof Error ? err.message : 'Namuna yuklashda xatolik.');
+      setBannerError(formatClientError(err, 'Namuna yuklashda xatolik.'));
     } finally {
       setSeeding(false);
     }
@@ -330,25 +308,46 @@ export default function App() {
               classes={workspace.classes}
               rooms={workspace.rooms}
               onSaveSchool={async (data: Omit<SchoolInfo, 'id'>) => {
-                await apiMutate('/api/school', 'PUT', data, 'Maktab sozlamalari saqlandi.');
+                await runMutation(
+                  () => saveSchoolInFirestore(workspace.user, data),
+                  'Maktab sozlamalari saqlandi.',
+                );
               }}
               onCreateClass={async (data) => {
-                await apiMutate('/api/classes', 'POST', data, 'Sinf qo‘shildi.');
+                await runMutation(
+                  () => createClassInFirestore(workspace.user, data),
+                  'Sinf qo‘shildi.',
+                );
               }}
               onUpdateClass={async (id, data) => {
-                await apiMutate(`/api/classes/${id}`, 'PUT', data, 'Sinf yangilandi.');
+                await runMutation(
+                  () => updateClassInFirestore(workspace.user, id, data),
+                  'Sinf yangilandi.',
+                );
               }}
               onDeleteClass={async (id) => {
-                await apiMutate(`/api/classes/${id}`, 'DELETE', undefined, 'Sinf o‘chirildi.');
+                await runMutation(
+                  () => deleteClassInFirestore(workspace.user, id),
+                  'Sinf o‘chirildi.',
+                );
               }}
               onCreateRoom={async (data) => {
-                await apiMutate('/api/rooms', 'POST', data, 'Xona qo‘shildi.');
+                await runMutation(
+                  () => createRoomInFirestore(workspace.user, data),
+                  'Xona qo‘shildi.',
+                );
               }}
               onUpdateRoom={async (id, data) => {
-                await apiMutate(`/api/rooms/${id}`, 'PUT', data, 'Xona yangilandi.');
+                await runMutation(
+                  () => updateRoomInFirestore(workspace.user, id, data),
+                  'Xona yangilandi.',
+                );
               }}
               onDeleteRoom={async (id) => {
-                await apiMutate(`/api/rooms/${id}`, 'DELETE', undefined, 'Xona o‘chirildi.');
+                await runMutation(
+                  () => deleteRoomInFirestore(workspace.user, id),
+                  'Xona o‘chirildi.',
+                );
               }}
             />
           )}
@@ -362,13 +361,22 @@ export default function App() {
               rooms={workspace.rooms}
               loads={workspace.loads}
               onCreateTeacher={async (data) => {
-                await apiMutate('/api/teachers', 'POST', data, 'O‘qituvchi qo‘shildi.');
+                await runMutation(
+                  () => createTeacherInFirestore(workspace.user, data),
+                  'O‘qituvchi qo‘shildi.',
+                );
               }}
               onUpdateTeacher={async (id, data) => {
-                await apiMutate(`/api/teachers/${id}`, 'PUT', data, 'O‘qituvchi ma’lumotlari saqlandi.');
+                await runMutation(
+                  () => updateTeacherInFirestore(workspace.user, id, data),
+                  'O‘qituvchi ma’lumotlari saqlandi.',
+                );
               }}
               onDeleteTeacher={async (id) => {
-                await apiMutate(`/api/teachers/${id}`, 'DELETE', undefined, 'O‘qituvchi o‘chirildi.');
+                await runMutation(
+                  () => deleteTeacherInFirestore(workspace.user, id),
+                  'O‘qituvchi o‘chirildi.',
+                );
               }}
             />
           )}
@@ -382,22 +390,40 @@ export default function App() {
               rooms={workspace.rooms}
               loads={workspace.loads}
               onCreateSubject={async (data) => {
-                await apiMutate('/api/subjects', 'POST', data, 'Fan qo‘shildi.');
+                await runMutation(
+                  () => createSubjectInFirestore(workspace.user, data),
+                  'Fan qo‘shildi.',
+                );
               }}
               onUpdateSubject={async (id, data) => {
-                await apiMutate(`/api/subjects/${id}`, 'PUT', data, 'Fan yangilandi.');
+                await runMutation(
+                  () => updateSubjectInFirestore(workspace.user, id, data),
+                  'Fan yangilandi.',
+                );
               }}
               onDeleteSubject={async (id) => {
-                await apiMutate(`/api/subjects/${id}`, 'DELETE', undefined, 'Fan o‘chirildi.');
+                await runMutation(
+                  () => deleteSubjectInFirestore(workspace.user, id),
+                  'Fan o‘chirildi.',
+                );
               }}
               onCreateLoad={async (data) => {
-                await apiMutate('/api/loads', 'POST', data, 'Yuklama qo‘shildi.');
+                await runMutation(
+                  () => createLoadInFirestore(workspace.user, data),
+                  'Yuklama qo‘shildi.',
+                );
               }}
               onUpdateLoad={async (id, data) => {
-                await apiMutate(`/api/loads/${id}`, 'PUT', data, 'Yuklama yangilandi.');
+                await runMutation(
+                  () => updateLoadInFirestore(workspace.user, id, data),
+                  'Yuklama yangilandi.',
+                );
               }}
               onDeleteLoad={async (id) => {
-                await apiMutate(`/api/loads/${id}`, 'DELETE', undefined, 'Yuklama o‘chirildi.');
+                await runMutation(
+                  () => deleteLoadInFirestore(workspace.user, id),
+                  'Yuklama o‘chirildi.',
+                );
               }}
             />
           )}
@@ -415,103 +441,72 @@ export default function App() {
               generating={generating}
               onGenerate={handleGenerateTimetable}
               onMoveEntry={async (params) => {
-                const res = await authFetch('/api/timetable/move', {
-                  method: 'POST',
-                  body: JSON.stringify(params),
-                });
-                const data = (await res.json()) as {
-                  entries?: WorkspaceData['entries'];
-                  conflicts?: WorkspaceData['conflicts'];
-                  error?: string;
-                };
-                if (!res.ok) {
-                  setBannerError(data.error ?? 'Darsni ko‘chirib bo‘lmadi.');
-                  return;
+                try {
+                  const data = await moveTimetableEntryInFirestore(workspace.user, params);
+                  setWorkspace((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          entries: data.entries,
+                          conflicts: data.conflicts,
+                        }
+                      : prev,
+                  );
+                  showToast('Dars vaqti yangilandi.');
+                } catch (err) {
+                  setBannerError(formatClientError(err, 'Darsni ko‘chirib bo‘lmadi.'));
                 }
-                setWorkspace((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        entries: data.entries ?? prev.entries,
-                        conflicts: data.conflicts ?? prev.conflicts,
-                      }
-                    : prev,
-                );
-                showToast('Dars vaqti yangilandi.');
               }}
               onCreateEntry={async (data) => {
-                const res = await authFetch('/api/timetable/entries', {
-                  method: 'POST',
-                  body: JSON.stringify(data),
-                });
-                const json = (await res.json()) as {
-                  entries?: WorkspaceData['entries'];
-                  conflicts?: WorkspaceData['conflicts'];
-                  error?: string;
-                };
-                if (!res.ok) {
-                  setBannerError(json.error ?? 'Dars qo‘shib bo‘lmadi.');
-                  return;
+                try {
+                  const res = await createTimetableEntryInFirestore(workspace.user, data);
+                  setWorkspace((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          entries: res.entries,
+                          conflicts: res.conflicts,
+                        }
+                      : prev,
+                  );
+                  showToast('Dars qo‘shildi.');
+                } catch (err) {
+                  setBannerError(formatClientError(err, 'Dars qo‘shib bo‘lmadi.'));
                 }
-                setWorkspace((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        entries: json.entries ?? prev.entries,
-                        conflicts: json.conflicts ?? prev.conflicts,
-                      }
-                    : prev,
-                );
-                showToast('Dars qo‘shildi.');
               }}
               onUpdateEntry={async (id, data) => {
-                const res = await authFetch(`/api/timetable/entries/${id}`, {
-                  method: 'PATCH',
-                  body: JSON.stringify(data),
-                });
-                const json = (await res.json()) as {
-                  entries?: WorkspaceData['entries'];
-                  conflicts?: WorkspaceData['conflicts'];
-                  error?: string;
-                };
-                if (!res.ok) {
-                  setBannerError(json.error ?? 'Darsni yangilab bo‘lmadi.');
-                  return;
+                try {
+                  const res = await updateTimetableEntryInFirestore(workspace.user, id, data);
+                  setWorkspace((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          entries: res.entries,
+                          conflicts: res.conflicts,
+                        }
+                      : prev,
+                  );
+                  showToast('Dars o‘zgarishlari saqlandi.');
+                } catch (err) {
+                  setBannerError(formatClientError(err, 'Darsni yangilab bo‘lmadi.'));
                 }
-                setWorkspace((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        entries: json.entries ?? prev.entries,
-                        conflicts: json.conflicts ?? prev.conflicts,
-                      }
-                    : prev,
-                );
-                showToast('Dars o‘zgarishlari saqlandi.');
               }}
               onDeleteEntry={async (id) => {
-                const res = await authFetch(`/api/timetable/entries/${id}`, {
-                  method: 'DELETE',
-                });
-                const json = (await res.json()) as {
-                  entries?: WorkspaceData['entries'];
-                  conflicts?: WorkspaceData['conflicts'];
-                  error?: string;
-                };
-                if (!res.ok) {
-                  setBannerError(json.error ?? 'Darsni o‘chirib bo‘lmadi.');
-                  return;
+                try {
+                  const res = await deleteTimetableEntryInFirestore(workspace.user, id);
+                  setWorkspace((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          entries: res.entries,
+                          conflicts: res.conflicts,
+                        }
+                      : prev,
+                  );
+                  showToast('Dars o‘chirildi.');
+                } catch (err) {
+                  setBannerError(formatClientError(err, 'Darsni o‘chirib bo‘lmadi.'));
                 }
-                setWorkspace((prev) =>
-                  prev
-                    ? {
-                        ...prev,
-                        entries: json.entries ?? prev.entries,
-                        conflicts: json.conflicts ?? prev.conflicts,
-                      }
-                    : prev,
-                );
-                showToast('Dars o‘chirildi.');
               }}
             />
           )}
@@ -519,7 +514,7 @@ export default function App() {
           {activeTab === 'reports' && <ReportsAndExportView workspace={workspace} />}
 
           {activeTab === 'users' && workspace.user.role === 'admin' && (
-            <UsersView currentUser={workspace.user} authFetch={authFetch} />
+            <UsersView currentUser={workspace.user} />
           )}
         </main>
       </div>
