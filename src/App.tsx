@@ -13,12 +13,31 @@ import UsersView from './components/UsersView.tsx';
 import { auth, logOut } from './lib/firebase.ts';
 import type { NavTab, SchoolInfo, WorkspaceData } from './types.ts';
 
+const LOCAL_TOKEN_KEY = 'sst.localToken';
+
+function readStoredToken(): string | null {
+  try {
+    return window.localStorage.getItem(LOCAL_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function storeToken(token: string | null) {
+  try {
+    if (token) window.localStorage.setItem(LOCAL_TOKEN_KEY, token);
+    else window.localStorage.removeItem(LOCAL_TOKEN_KEY);
+  } catch {
+    // Storage can be unavailable (private mode); the session then lasts until reload.
+  }
+}
+
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [localToken, setLocalToken] = useState<string | null>(null);
-  const localTokenRef = useRef<string | null>(null);
+  const [localToken, setLocalToken] = useState<string | null>(readStoredToken);
+  const localTokenRef = useRef<string | null>(localToken);
 
   const [workspace, setWorkspace] = useState<WorkspaceData | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
@@ -31,6 +50,7 @@ export default function App() {
 
   useEffect(() => {
     localTokenRef.current = localToken;
+    storeToken(localToken);
   }, [localToken]);
 
   const showToast = useCallback((msg: string) => {
@@ -90,6 +110,12 @@ export default function App() {
     setBannerError(null);
     try {
       const res = await authFetch('/api/workspace');
+      if (res.status === 401 && localTokenRef.current) {
+        localTokenRef.current = null;
+        setLocalToken(null);
+        setWorkspace(null);
+        return;
+      }
       const data = (await res.json()) as WorkspaceData & { error?: string };
       if (!res.ok) {
         throw new Error(data.error ?? 'Maktab ma’lumotlarini yuklab bo‘lmadi.');
