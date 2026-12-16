@@ -192,10 +192,11 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
           {mode === 'setup' ? (
             <form onSubmit={handleSetupAdmin} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="setup-fullname" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   To‘liq ism (F.I.Sh.)
                 </label>
                 <input
+                  id="setup-fullname"
                   type="text"
                   required
                   value={setupFullName}
@@ -205,12 +206,13 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="setup-username" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Login (foydalanuvchi nomi)
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
+                    id="setup-username"
                     type="text"
                     required
                     minLength={3}
@@ -222,10 +224,11 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="setup-email" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Elektron pochta (ixtiyoriy)
                 </label>
                 <input
+                  id="setup-email"
                   type="email"
                   value={setupEmail}
                   onChange={(e) => setSetupEmail(e.target.value)}
@@ -234,12 +237,13 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="setup-password" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Parol (kamida 6 ta belgi)
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
+                    id="setup-password"
                     type="password"
                     required
                     minLength={6}
@@ -263,12 +267,14 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
           ) : (
             <form onSubmit={handlePasswordLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label htmlFor="login-identifier" className="block text-xs font-semibold text-slate-700 mb-1.5">
                   Login yoki elektron pochta
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
+                    id="login-identifier"
+                    autoComplete="username"
                     type="text"
                     required
                     value={identifier}
@@ -279,10 +285,12 @@ export default function LoginView({ needsAdminSetup, onLocalAuthSuccess }: Login
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Parol</label>
+                <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700 mb-1.5">Parol</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                   <input
+                    id="login-password"
+                    autoComplete="current-password"
                     type="password"
                     required
                     value={password}
