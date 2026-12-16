@@ -3,6 +3,7 @@
   "appId": "1:1046778932275:web:d3caeabec3089a6e7b8746",
   "apiKey": "AIzaSyCLR8PwhStgOWlRcgDcpcDdLo2n8dIiFTI",
   "authDomain": "mythical-space-0lhpf.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-smartschooltimet-78fa6840-b526-46a5-a9e8-05818fe42301",
   "storageBucket": "mythical-space-0lhpf.firebasestorage.app",
   "messagingSenderId": "1046778932275",
   "measurementId": "",

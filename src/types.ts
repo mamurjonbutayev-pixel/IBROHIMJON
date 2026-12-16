@@ -1,6 +1,22 @@
-import type { GenerationDiagnostics } from './db/schema.ts';
-
 export type UserRole = 'admin' | 'metodist';
+
+export interface GenerationFailureReason {
+  classId?: number;
+  className?: string;
+  subjectName?: string;
+  teacherName?: string;
+  reason: string;
+}
+
+export interface GenerationDiagnostics {
+  totalRequestedHours: number;
+  placedHours: number;
+  unplacedHours: number;
+  conflictCount: number;
+  morningHardSubjectRate: number;
+  failures: GenerationFailureReason[];
+  warnings: string[];
+}
 
 export interface UserProfile {
   id: number;
@@ -10,11 +26,15 @@ export interface UserProfile {
   fullName: string;
   role: UserRole;
   schoolId: number | null;
+  schoolDocId?: string;
+  status?: 'active' | 'invited';
+  inviteId?: string;
   createdAt?: string;
 }
 
 export interface SchoolInfo {
   id: number;
+  schoolDocId?: string;
   name: string;
   academicYear: string;
   quarter: string;

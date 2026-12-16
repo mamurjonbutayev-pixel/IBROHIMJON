@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Plus, Shield, Trash2 } from 'lucide-react';
+import { Mail, Plus, Shield, Trash2 } from 'lucide-react';
 import type { UserProfile, UserRole } from '../types.ts';
 
 interface UsersViewProps {
@@ -13,9 +13,7 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
   const [error, setError] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('metodist');
   const [creating, setCreating] = useState(false);
 
@@ -45,14 +43,12 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
     try {
       const res = await authFetch('/api/users', {
         method: 'POST',
-        body: JSON.stringify({ fullName, username, email, password, role }),
+        body: JSON.stringify({ fullName, email, role }),
       });
       const data = (await res.json()) as { user?: UserProfile; error?: string };
-      if (!res.ok) throw new Error(data.error ?? 'Yaratib bo‘lmadi');
+      if (!res.ok) throw new Error(data.error ?? 'Taklifnoma yaratib bo‘lmadi');
       setFullName('');
-      setUsername('');
       setEmail('');
-      setPassword('');
       setRole('metodist');
       await loadUsers();
     } catch (err) {
@@ -62,10 +58,10 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
     }
   };
 
-  const handleRoleChange = async (id: number, nextRole: UserRole) => {
+  const handleRoleChange = async (uid: string, nextRole: UserRole) => {
     setError(null);
     try {
-      const res = await authFetch(`/api/users/${id}`, {
+      const res = await authFetch(`/api/users/${encodeURIComponent(uid)}`, {
         method: 'PATCH',
         body: JSON.stringify({ role: nextRole }),
       });
@@ -77,10 +73,10 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (uid: string) => {
     setError(null);
     try {
-      const res = await authFetch(`/api/users/${id}`, { method: 'DELETE' });
+      const res = await authFetch(`/api/users/${encodeURIComponent(uid)}`, { method: 'DELETE' });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) throw new Error(data.error ?? 'O‘chirib bo‘lmadi');
       await loadUsers();
@@ -91,14 +87,16 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 flex items-center gap-3">
-        <Shield className="w-5 h-5 text-blue-700" />
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 flex items-center gap-3 shadow-xs">
+        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+          <Shield className="w-5 h-5" />
+        </div>
         <div>
           <h1 className="font-display text-xl font-bold text-slate-900">
             Foydalanuvchilar va rollar
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
-            Administrator va metodistlar uchun login, parol va tizim huquqlarini boshqaring.
+            Administrator va metodistlarni Google elektron pochta orqali taklif qiling va huquqlarini boshqaring.
           </p>
         </div>
       </div>
@@ -109,45 +107,37 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
         </div>
       )}
 
-      {/* Create User Form */}
+      {/* Invite User Form */}
       <form
         onSubmit={handleCreate}
-        className="bg-white border border-slate-200 rounded-xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
+        className="bg-white border border-slate-200 rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end shadow-xs"
       >
         <div className="lg:col-span-2">
           <label className="block text-xs font-medium text-slate-700 mb-1">To‘liq ism (F.I.Sh.)</label>
           <input
             type="text"
             required
+            maxLength={160}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Masalan: Alimova Nargiza"
             className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
           />
         </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Login</label>
-          <input
-            type="text"
-            required
-            minLength={3}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="metodist1"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Parol</label>
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Kamida 6 ta belgi"
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg"
-          />
+        <div className="lg:col-span-1">
+          <label className="block text-xs font-medium text-slate-700 mb-1">Google elektron pochta</label>
+          <div className="relative">
+            <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="email"
+              required
+              maxLength={254}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="metodist@gmail.com"
+              className="w-full pl-8 pr-3 py-2 text-sm border border-slate-300 rounded-lg"
+            />
+          </div>
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">Roli</label>
@@ -167,13 +157,13 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
             className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg whitespace-nowrap disabled:opacity-50"
           >
             <Plus className="w-4 h-4" />
-            <span>Qo‘shish</span>
+            <span>Taklif qilish</span>
           </button>
         </div>
       </form>
 
       {/* Users List */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
         {loading ? (
           <div className="p-8 text-center text-sm text-slate-500">Yuklanmoqda...</div>
         ) : (
@@ -182,46 +172,55 @@ export default function UsersView({ currentUser, authFetch }: UsersViewProps) {
               <thead className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
                 <tr>
                   <th className="text-left font-medium px-5 py-3">Foydalanuvchi</th>
-                  <th className="text-left font-medium px-4 py-3">Login / Email</th>
+                  <th className="text-left font-medium px-4 py-3">Elektron pochta</th>
+                  <th className="text-left font-medium px-4 py-3">Holati</th>
                   <th className="text-left font-medium px-4 py-3">Roli</th>
                   <th className="text-right font-medium px-5 py-3">Amal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {users.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/70">
-                    <td className="px-5 py-3 font-semibold text-slate-900">
-                      {u.fullName || u.email}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      {u.username ? `${u.username} · ` : ''}
-                      {u.email}
-                    </td>
-                    <td className="px-4 py-3">
-                      <select
-                        value={u.role}
-                        disabled={u.id === currentUser.id}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value as UserRole)}
-                        className="px-2.5 py-1 text-xs font-medium border border-slate-200 rounded-md bg-white disabled:opacity-60"
-                      >
-                        <option value="admin">Administrator</option>
-                        <option value="metodist">Metodist</option>
-                      </select>
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      {u.id !== currentUser.id && (
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(u.id)}
-                          className="p-1.5 text-slate-400 hover:text-red-700 rounded hover:bg-red-50"
-                          title="O‘chirish"
+                {users.map((u) => {
+                  const isInvited = u.status === 'invited';
+                  const isSelf = u.uid === currentUser.uid;
+                  return (
+                    <tr key={u.uid} className="hover:bg-slate-50/70">
+                      <td className="px-5 py-3 font-semibold text-slate-900">
+                        {u.fullName || u.email}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-slate-600">{u.email}</td>
+                      <td className="px-4 py-3 text-xs font-medium">
+                        {isInvited ? (
+                          <span className="text-amber-700">Taklif kutilmoqda</span>
+                        ) : (
+                          <span className="text-emerald-700">Faol</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3">
+                        <select
+                          value={u.role}
+                          disabled={isSelf || isInvited}
+                          onChange={(e) => handleRoleChange(u.uid, e.target.value as UserRole)}
+                          className="px-2.5 py-1 text-xs font-medium border border-slate-200 rounded-md bg-white disabled:opacity-60"
                         >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                          <option value="admin">Administrator</option>
+                          <option value="metodist">Metodist</option>
+                        </select>
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(u.uid)}
+                            className="p-1.5 text-slate-400 hover:text-red-700 rounded hover:bg-red-50"
+                            title="O‘chirish"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

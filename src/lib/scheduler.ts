@@ -1,4 +1,4 @@
-import type { GenerationDiagnostics, GenerationFailureReason } from '../db/schema.ts';
+import type { GenerationDiagnostics, GenerationFailureReason } from '../types.ts';
 
 export interface SchedulerSchool {
   id: number;

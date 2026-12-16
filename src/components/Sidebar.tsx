@@ -68,9 +68,11 @@ export default function Sidebar({
       {/* Brand Header */}
       <div className="relative z-10 px-5 h-16 border-b border-white/10 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shrink-0 shadow-sm border border-white/20">
-            <CalendarDays className="w-4 h-4 text-white" />
-          </div>
+          <img
+            src="/pwa-192x192.png"
+            alt="SMART TIMETABLE logotipi"
+            className="w-9 h-9 rounded-xl shrink-0 shadow-sm border border-white/25 object-cover"
+          />
           <span className="font-display text-sm font-bold text-white tracking-tight truncate">
             SMART TIMETABLE
           </span>

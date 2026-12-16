@@ -1,0 +1,483 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marker document granting platform administrator privileges to a verified user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Verified email address of the administrator."
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the administrator who granted this role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile containing PII and assigned school workspace.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric user identifier for UI compatibility."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "User email address (PII)."
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Full display name."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["admin", "metodist"],
+          "description": "Authorization role within the school."
+        },
+        "schoolId": {
+          "type": "integer",
+          "description": "Numeric school identifier."
+        },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firestore document ID of the user's school."
+        },
+        "inviteId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional invite document ID used during registration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "uid", "email", "fullName", "role", "schoolId", "schoolDocId", "createdAt", "updatedAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Pre-authorized invitation granting an email address a role in a school.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 254,
+          "description": "Lowercase email address of the invited user."
+        },
+        "fullName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Invited user's full name."
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["admin", "metodist"],
+          "description": "Assigned role."
+        },
+        "schoolId": {
+          "type": "integer"
+        },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invitedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "fullName", "role", "schoolId", "schoolDocId", "invitedByUid", "createdAt"]
+    },
+    "School": {
+      "title": "School",
+      "description": "Root school configuration document.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "academicYear": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "quarter": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "shifts": { "type": "integer" },
+        "daysPerWeek": { "type": "integer" },
+        "maxLessonsPerDay": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolDocId",
+        "ownerId",
+        "name",
+        "academicYear",
+        "quarter",
+        "shifts",
+        "daysPerWeek",
+        "maxLessonsPerDay",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SchoolMember": {
+      "title": "SchoolMember",
+      "description": "Membership record under a school enabling Master Gate access checks.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["admin", "metodist"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "schoolDocId", "role", "createdAt", "updatedAt"]
+    },
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "Class entity (grades 1-11) within a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grade": { "type": "integer" },
+        "section": { "type": "string", "maxLength": 16 },
+        "name": { "type": "string", "maxLength": 32 },
+        "studentCount": { "type": "integer" },
+        "shift": { "type": "integer" },
+        "homeroomId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "grade",
+        "section",
+        "name",
+        "studentCount",
+        "shift",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject within a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 40 },
+        "difficulty": { "type": "integer" },
+        "color": { "type": "string", "maxLength": 32 },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "name",
+        "category",
+        "difficulty",
+        "color",
+        "isCustom",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Classroom or laboratory within a school.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "maxLength": 120 },
+        "capacity": { "type": "integer" },
+        "roomType": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "schoolId", "schoolDocId", "name", "capacity", "roomType", "createdAt", "updatedAt"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher record with weekly load, assigned classes, and unavailable slots.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": { "type": "string", "maxLength": 160 },
+        "specialty": { "type": "string", "maxLength": 160 },
+        "subjectId": { "type": "integer" },
+        "weeklyHours": { "type": "integer" },
+        "assignedClassIds": { "type": "array" },
+        "unavailableSlots": { "type": "array" },
+        "workShift": { "type": "integer" },
+        "preferredRoomId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "fullName",
+        "specialty",
+        "weeklyHours",
+        "assignedClassIds",
+        "unavailableSlots",
+        "workShift",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClassSubjectLoad": {
+      "title": "ClassSubjectLoad",
+      "description": "Weekly curriculum hours linking a class, subject, and teacher.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": { "type": "integer" },
+        "subjectId": { "type": "integer" },
+        "teacherId": { "type": "integer" },
+        "hoursPerWeek": { "type": "integer" },
+        "preferredRoomId": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "classId",
+        "subjectId",
+        "teacherId",
+        "hoursPerWeek",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "Single scheduled lesson cell in the school timetable.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": { "type": "integer" },
+        "subjectId": { "type": "integer" },
+        "teacherId": { "type": "integer" },
+        "roomId": { "type": "integer" },
+        "dayOfWeek": { "type": "integer" },
+        "lessonNumber": { "type": "integer" },
+        "shift": { "type": "integer" },
+        "isLocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "classId",
+        "subjectId",
+        "teacherId",
+        "dayOfWeek",
+        "lessonNumber",
+        "shift",
+        "isLocked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TimetableMeta": {
+      "title": "TimetableMeta",
+      "description": "Latest timetable generation summary and diagnostics.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "schoolId": { "type": "integer" },
+        "schoolDocId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "generationResult": {
+          "type": "string",
+          "maxLength": 20,
+          "enum": ["success", "partial", "failed"]
+        },
+        "diagnostics": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "schoolId",
+        "schoolDocId",
+        "generatedAt",
+        "generationResult",
+        "diagnostics",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin role markers keyed by Firebase Auth UID."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents (PII protected)."
+    },
+    "/invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "Email-based user role invitations keyed by SHA-256 hash of lowercase email."
+    },
+    "/schools/{schoolDocId}": {
+      "schema": { "$ref": "#/entities/School" },
+      "description": "School workspace root settings."
+    },
+    "/schools/{schoolDocId}/members/{userId}": {
+      "schema": { "$ref": "#/entities/SchoolMember" },
+      "description": "School workspace membership subcollection for Master Gate RBAC."
+    },
+    "/schools/{schoolDocId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "Classes belonging to a school."
+    },
+    "/schools/{schoolDocId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects belonging to a school."
+    },
+    "/schools/{schoolDocId}/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Classrooms and labs belonging to a school."
+    },
+    "/schools/{schoolDocId}/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Teachers belonging to a school."
+    },
+    "/schools/{schoolDocId}/loads/{loadId}": {
+      "schema": { "$ref": "#/entities/ClassSubjectLoad" },
+      "description": "Curriculum hours per class, subject, and teacher."
+    },
+    "/schools/{schoolDocId}/timetableEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/TimetableEntry" },
+      "description": "Scheduled timetable cells."
+    },
+    "/schools/{schoolDocId}/timetableMeta/{metaId}": {
+      "schema": { "$ref": "#/entities/TimetableMeta" },
+      "description": "Timetable generation diagnostics metadata."
+    }
+  }
+}

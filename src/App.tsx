@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import { Menu, Play } from 'lucide-react';
 import DashboardView from './components/DashboardView.tsx';
 import LoginView from './components/LoginView.tsx';
+import PWAInstallButton from './components/PWAInstallButton.tsx';
 import ReportsAndExportView from './components/ReportsAndExportView.tsx';
 import SchoolAndClassesView from './components/SchoolAndClassesView.tsx';
 import Sidebar from './components/Sidebar.tsx';
@@ -15,10 +16,7 @@ import type { NavTab, SchoolInfo, WorkspaceData } from './types.ts';
 
 export default function App() {
   const [authReady, setAuthReady] = useState(false);
-  const [needsAdminSetup, setNeedsAdminSetup] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
-  const [localToken, setLocalToken] = useState<string | null>(null);
-  const localTokenRef = useRef<string | null>(null);
 
   const [workspace, setWorkspace] = useState<WorkspaceData | null>(null);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
@@ -28,10 +26,6 @@ export default function App() {
   const [seeding, setSeeding] = useState(false);
   const [bannerError, setBannerError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-
-  useEffect(() => {
-    localTokenRef.current = localToken;
-  }, [localToken]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -45,11 +39,6 @@ export default function App() {
       const headers = new Headers(init.headers);
       if (typeof init.body === 'string' && !headers.has('Content-Type')) {
         headers.set('Content-Type', 'application/json');
-      }
-
-      if (localTokenRef.current) {
-        headers.set('Authorization', `Bearer ${localTokenRef.current}`);
-        return fetch(input, { ...init, headers });
       }
 
       await auth.authStateReady();
@@ -66,13 +55,6 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/status')
-      .then((r) => r.json())
-      .then((d: { needsAdminSetup?: boolean }) => {
-        if (active) setNeedsAdminSetup(Boolean(d.needsAdminSetup));
-      })
-      .catch(() => {});
-
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       if (!active) return;
       setFirebaseUser(fbUser);
@@ -104,16 +86,14 @@ export default function App() {
 
   useEffect(() => {
     if (!authReady) return;
-    if (firebaseUser || localToken) {
+    if (firebaseUser) {
       loadWorkspace();
     } else {
       setWorkspace(null);
     }
-  }, [authReady, firebaseUser, localToken, loadWorkspace]);
+  }, [authReady, firebaseUser, loadWorkspace]);
 
   const handleLogout = async () => {
-    setLocalToken(null);
-    localTokenRef.current = null;
     setWorkspace(null);
     if (firebaseUser) {
       await logOut();
@@ -206,17 +186,8 @@ export default function App() {
     );
   }
 
-  if (!firebaseUser && !localToken) {
-    return (
-      <LoginView
-        needsAdminSetup={needsAdminSetup}
-        onLocalAuthSuccess={(token) => {
-          localTokenRef.current = token;
-          setLocalToken(token);
-          setNeedsAdminSetup(false);
-        }}
-      />
-    );
+  if (!firebaseUser) {
+    return <LoginView />;
   }
 
   if (loadingWorkspace && !workspace) {
@@ -291,6 +262,11 @@ export default function App() {
             >
               <Menu className="w-5 h-5" />
             </button>
+            <img
+              src="/pwa-192x192.png"
+              alt="SMART SCHOOL TIMETABLE logotipi"
+              className="w-8 h-8 rounded-lg border border-blue-200/80 shadow-xs shrink-0 object-cover"
+            />
             <div className="flex items-center gap-2 text-sm min-w-0">
               <span className="hidden sm:inline text-slate-400 truncate">
                 {workspace.school.name}
@@ -302,7 +278,8 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <PWAInstallButton />
             <button
               type="button"
               onClick={() => handleGenerateTimetable(true)}
